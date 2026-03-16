@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Erik Fretheim - En Hyllest</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a0a;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Gold particle background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(255,215,0,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 70% 80%, rgba(255,215,0,0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 4rem 2rem;
+    gap: 4rem;
+    flex-wrap: wrap;
+    z-index: 1;
+  }
+
+  .photo-side {
+    flex: 0 0 auto;
+    position: relative;
+  }
+
+  .photo-frame {
+    width: 340px;
+    height: 440px;
+    border: 3px solid #ffd700;
+    padding: 6px;
+    position: relative;
+    box-shadow:
+      0 0 40px rgba(255,215,0,0.15),
+      0 20px 60px rgba(0,0,0,0.5);
+    background: #111;
+    transform: rotate(-1.5deg);
+    transition: transform 0.4s ease;
+  }
+  .photo-frame:hover {
+    transform: rotate(0deg) scale(1.02);
+  }
+
+  .photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: contrast(1.05);
+  }
+
+  .photo-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.3) 100%);
+    pointer-events: none;
+  }
+
+  /* Corner ornaments */
+  .corner {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-color: #ffd700;
+    border-style: solid;
+    z-index: 2;
+  }
+  .corner.tl { top: -8px; left: -8px; border-width: 2px 0 0 2px; }
+  .corner.tr { top: -8px; right: -8px; border-width: 2px 2px 0 0; }
+  .corner.bl { bottom: -8px; left: -8px; border-width: 0 0 2px 2px; }
+  .corner.br { bottom: -8px; right: -8px; border-width: 0 2px 2px 0; }
+
+  .text-side {
+    max-width: 500px;
+    text-align: left;
+  }
+
+  .star-line {
+    color: #ffd700;
+    font-size: 0.8rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    opacity: 0.7;
+  }
+
+  .text-side h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    font-weight: 900;
+    line-height: 1.1;
+    background: linear-gradient(180deg, #ffd700 0%, #b8860b 40%, #ffd700 80%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+    animation: shimmer 4s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.2); }
+  }
+
+  .subtitle {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: #998a5e;
+    font-style: italic;
+    margin-bottom: 2rem;
+    letter-spacing: 0.02em;
+  }
+
+  .divider {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(90deg, #ffd700, transparent);
+    margin-bottom: 2rem;
+  }
+
+  .tribute-text {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: #bbb;
+    font-weight: 300;
+  }
+  .tribute-text p {
+    margin-bottom: 1.2rem;
+  }
+
+  .quote-block {
+    border-left: 2px solid #ffd700;
+    padding: 1rem 1.5rem;
+    margin: 2rem 0;
+    background: rgba(255,215,0,0.03);
+  }
+  .quote-block p {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: #ddd;
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  .trophy-row {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    flex-wrap: wrap;
+  }
+  .trophy-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255,215,0,0.05);
+    border: 1px solid rgba(255,215,0,0.15);
+    padding: 10px 18px;
+    font-size: 0.85rem;
+    color: #ccc;
+    letter-spacing: 0.05em;
+  }
+  .trophy-item span.icon {
+    font-size: 1.2rem;
+  }
+
+  /* Floating gold particles */
+  .particle {
+    position: fixed;
+    width: 3px;
+    height: 3px;
+    background: #ffd700;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 0;
+    animation: drift linear infinite;
+  }
+  @keyframes drift {
+    0% { opacity: 0; transform: translateY(100vh) scale(0); }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.2; }
+    100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+  }
+
+  /* Bottom bar */
+  .bottom-bar {
+    position: relative;
+    text-align: center;
+    padding: 2rem;
+    color: #555;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    z-index: 1;
+  }
+
+  /* ── Activities Section ── */
+  .activities {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+  .activities h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    color: #ffd700;
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .tab-btn {
+    font-family: 'Inter', sans-serif;
+    padding: 10px 22px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid #333;
+    background: transparent;
+    color: #888;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: all 0.3s;
+  }
+  .tab-btn:hover { border-color: #ffd700; color: #ccc; }
+  .tab-btn.active { border-color: #ffd700; color: #ffd700; background: rgba(255,215,0,0.08); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeUp 0.4s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Guestbook */
+  .guestbook-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .guestbook-form input, .guestbook-form textarea {
+    flex: 1;
+    min-width: 200px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  .guestbook-form textarea {
+    min-width: 100%;
+    min-height: 80px;
+    resize: vertical;
+  }
+  .guestbook-form input:focus, .guestbook-form textarea:focus { border-color: #ffd700; }
+  .gb-submit {
+    padding: 12px 30px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid #ffd700;
+    background: transparent;
+    color: #ffd700;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    transition: all 0.3s;
+  }
+  .gb-submit:hover { background: #ffd700; color: #0a0a0a; }
+  .gb-entries { display: flex; flex-direction: column; gap: 12px; }
+  .gb-entry {
+    border: 1px solid rgba(255,215,0,0.15);
+    padding: 16px;
+    background: rgba(255,215,0,0.03);
+    animation: fadeUp 0.4s ease;
+  }
+  .gb-entry .gb-name {
+    color: #ffd700;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+  }
+  .gb-entry .gb-msg { color: #bbb; font-size: 0.95rem; line-height: 1.5; }
+  .gb-entry .gb-time { color: #555; font-size: 0.75rem; margin-top: 8px; }
+
+  /* Quiz */
+  .quiz-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid #333;
+    padding: 2rem;
+    text-align: center;
+  }
+  .quiz-question {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: #ddd;
+    margin-bottom: 1.5rem;
+    line-height: 1.4;
+  }
+  .quiz-progress {
+    color: #555;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; max-width: 500px; margin: 0 auto; }
+  .quiz-opt {
+    padding: 14px 20px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid #333;
+    color: #ccc;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+  }
+  .quiz-opt:hover { border-color: #ffd700; color: #fff; }
+  .quiz-opt.correct { border-color: #4caf50; background: rgba(76,175,80,0.1); color: #4caf50; }
+  .quiz-opt.wrong { border-color: #f44336; background: rgba(244,67,54,0.1); color: #f44336; }
+  .quiz-result {
+    text-align: center;
+    padding: 2rem;
+  }
+  .quiz-result .score-big {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    color: #ffd700;
+  }
+  .quiz-result .score-label {
+    color: #998a5e;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+  .quiz-result .score-msg {
+    color: #bbb;
+    font-size: 1.1rem;
+    margin-top: 1rem;
+    line-height: 1.5;
+  }
+  .quiz-restart {
+    margin-top: 1.5rem;
+    padding: 12px 30px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid #ffd700;
+    background: transparent;
+    color: #ffd700;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    transition: all 0.3s;
+  }
+  .quiz-restart:hover { background: #ffd700; color: #0a0a0a; }
+
+  /* Applause */
+  .applause-area { text-align: center; padding: 2rem 0; }
+  .clap-btn {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: 3px solid #ffd700;
+    background: radial-gradient(circle at 40% 35%, #2a2000, #0a0a0a);
+    color: #ffd700;
+    font-size: 3.5rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    box-shadow: 0 0 30px rgba(255,215,0,0.1);
+  }
+  .clap-btn:hover { box-shadow: 0 0 50px rgba(255,215,0,0.25); transform: scale(1.05); }
+  .clap-btn:active { transform: scale(0.95); }
+  .clap-btn.boom {
+    animation: clap-boom 0.3s ease;
+  }
+  @keyframes clap-boom {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); box-shadow: 0 0 60px rgba(255,215,0,0.5); }
+    100% { transform: scale(1); }
+  }
+  .clap-count {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    color: #ffd700;
+    margin-top: 1.5rem;
+  }
+  .clap-label {
+    color: #998a5e;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 0.5rem;
+  }
+  .clap-particle {
+    position: absolute;
+    pointer-events: none;
+    font-size: 1.5rem;
+    animation: clap-fly 0.8s ease-out forwards;
+    z-index: 100;
+  }
+  @keyframes clap-fly {
+    0% { opacity: 1; transform: translate(0,0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3); }
+  }
+
+  /* Bingo */
+  .bingo-board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-width: 450px;
+    margin: 0 auto 1.5rem;
+  }
+  .bingo-cell {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid #333;
+    color: #bbb;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    line-height: 1.3;
+    user-select: none;
+  }
+  .bingo-cell:hover { border-color: #ffd700; color: #fff; }
+  .bingo-cell.checked {
+    background: rgba(255,215,0,0.12);
+    border-color: #ffd700;
+    color: #ffd700;
+    position: relative;
+  }
+  .bingo-cell.checked::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 2px solid rgba(255,215,0,0.4);
+    border-radius: 50%;
+  }
+  .bingo-status {
+    text-align: center;
+    color: #998a5e;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .bingo-win {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: #ffd700;
+    text-align: center;
+    animation: shimmer 2s ease-in-out infinite;
+  }
+  .bingo-reset {
+    display: block;
+    margin: 1rem auto 0;
+    padding: 10px 24px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: 1px solid #555;
+    background: transparent;
+    color: #888;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    transition: all 0.3s;
+  }
+  .bingo-reset:hover { border-color: #ffd700; color: #ffd700; }
+
+  /* Poll */
+  .poll-question-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: #ddd;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .poll-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid #333;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .poll-option:hover { border-color: #ffd700; }
+  .poll-option.voted { border-color: #ffd700; cursor: default; }
+  .poll-bar {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    background: rgba(255,215,0,0.1);
+    transition: width 0.6s ease;
+    width: 0;
+  }
+  .poll-label { color: #ccc; font-size: 0.95rem; z-index: 1; flex: 1; }
+  .poll-pct { color: #ffd700; font-weight: 600; font-size: 0.9rem; z-index: 1; min-width: 45px; text-align: right; }
+  .poll-total { text-align: center; color: #555; font-size: 0.8rem; margin-top: 1rem; text-transform: uppercase; letter-spacing: 0.1em; }
+  .poll-nav {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 1.5rem;
+  }
+  .poll-nav-btn {
+    padding: 10px 24px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: 1px solid #555;
+    background: transparent;
+    color: #888;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    transition: all 0.3s;
+  }
+  .poll-nav-btn:hover { border-color: #ffd700; color: #ffd700; }
+  .poll-progress { text-align: center; color: #555; font-size: 0.75rem; letter-spacing: 0.1em; margin-bottom: 1rem; }
+
+  /* Smoke Simulator */
+  .smoke-sim { text-align: center; padding: 1rem 0; }
+  .smoke-scene {
+    position: relative;
+    width: 300px;
+    height: 280px;
+    margin: 0 auto 1.5rem;
+    overflow: hidden;
+  }
+  .joint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-15deg);
+    display: flex;
+    align-items: center;
+  }
+  .joint-body {
+    width: 100px;
+    height: 14px;
+    background: linear-gradient(180deg, #f5f0e0, #e8dcc8, #d4c8a8);
+    border-radius: 3px 0 0 3px;
+    border: 1px solid #c0b090;
+    position: relative;
+  }
+  .joint-body::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 25px;
+    background: linear-gradient(180deg, #e0d8c0, #c8b898);
+    border-left: 1px dashed #b0a080;
+  }
+  .joint-tip {
+    width: 12px;
+    height: 10px;
+    background: linear-gradient(180deg, #8b7355, #6b5335);
+    border-radius: 0 4px 4px 0;
+  }
+  .joint-cherry {
+    width: 8px;
+    height: 8px;
+    background: #333;
+    border-radius: 50%;
+    margin-left: -2px;
+    transition: all 0.3s;
+  }
+  .joint-cherry.lit {
+    background: #ff4400;
+    box-shadow: 0 0 12px #ff6600, 0 0 25px rgba(255,100,0,0.5);
+    animation: cherry-glow 0.5s ease infinite alternate;
+  }
+  @keyframes cherry-glow {
+    from { box-shadow: 0 0 8px #ff4400, 0 0 15px rgba(255,100,0,0.4); }
+    to { box-shadow: 0 0 15px #ff6600, 0 0 30px rgba(255,100,0,0.6); }
+  }
+  .smoke-puff {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,200,200,0.4), rgba(180,180,180,0.1));
+    pointer-events: none;
+    animation: smoke-rise 3s ease-out forwards;
+  }
+  @keyframes smoke-rise {
+    0% { opacity: 0.7; transform: translate(0,0) scale(0.3); }
+    50% { opacity: 0.4; }
+    100% { opacity: 0; transform: translate(var(--sx), -180px) scale(2.5); }
+  }
+  .smoke-btn {
+    padding: 14px 36px;
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    border: 2px solid #4a7a3a;
+    background: linear-gradient(180deg, rgba(74,122,58,0.2), rgba(40,80,30,0.3));
+    color: #7cb868;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    transition: all 0.3s;
+    border-radius: 8px;
+  }
+  .smoke-btn:hover { background: rgba(74,122,58,0.3); box-shadow: 0 0 20px rgba(74,122,58,0.2); }
+  .smoke-btn:active { transform: scale(0.95); }
+  .smoke-btn.inhaling {
+    background: rgba(255,100,0,0.2);
+    border-color: #ff6600;
+    color: #ff9944;
+  }
+  .smoke-count {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    color: #7cb868;
+    margin-top: 1rem;
+  }
+  .smoke-label {
+    color: #5a8a4a;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 0.3rem;
+  }
+  .smoke-status {
+    margin-top: 1rem;
+    font-size: 1rem;
+    color: #aaa;
+    min-height: 1.5em;
+    font-style: italic;
+  }
+
+  /* Memory Game */
+  .memory-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 500px;
+    margin: 0 auto 1.5rem;
+  }
+  .memory-card {
+    aspect-ratio: 3/4;
+    perspective: 600px;
+    cursor: pointer;
+  }
+  .memory-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.5s;
+    transform-style: preserve-3d;
+  }
+  .memory-card.flipped .memory-card-inner,
+  .memory-card.matched .memory-card-inner {
+    transform: rotateY(180deg);
+  }
+  .memory-card-front, .memory-card-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border: 1px solid #333;
+    overflow: hidden;
+  }
+  .memory-card-back {
+    background: linear-gradient(135deg, #1a1500, #0a0a0a);
+    border-color: rgba(255,215,0,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+  }
+  .memory-card-back::before {
+    content: '⭐';
+    opacity: 0.4;
+  }
+  .memory-card-front {
+    transform: rotateY(180deg);
+    background: #111;
+    border-color: #ffd700;
+  }
+  .memory-card-front img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .memory-card.matched .memory-card-front {
+    border-color: #4caf50;
+    box-shadow: 0 0 15px rgba(76,175,80,0.3);
+  }
+  .memory-card.matched {
+    cursor: default;
+  }
+  .memory-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .memory-stat {
+    text-align: center;
+  }
+  .memory-stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: #ffd700;
+  }
+  .memory-stat-label {
+    color: #998a5e;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 0.2rem;
+  }
+  .memory-win {
+    text-align: center;
+    animation: fadeUp 0.5s ease;
+  }
+  .memory-win h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: #ffd700;
+    margin-bottom: 0.5rem;
+  }
+  .memory-win p {
+    color: #bbb;
+    font-size: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Easter egg hints */
+  .hint-420 {
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .hint-420:hover {
+    color: #7cb868 !important;
+    text-shadow: 0 0 8px rgba(124,184,104,0.3);
+  }
+  .hint-420:hover::after {
+    content: '🌿';
+    position: absolute;
+    margin-left: 4px;
+    animation: hint-float 1s ease infinite;
+  }
+  @keyframes hint-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  .egg-found {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.95);
+    border: 2px solid #7cb868;
+    padding: 2rem 3rem;
+    z-index: 1000;
+    text-align: center;
+    animation: fadeUp 0.4s ease;
+    box-shadow: 0 0 60px rgba(124,184,104,0.3);
+  }
+  .egg-found h3 {
+    font-family: 'Playfair Display', serif;
+    color: #7cb868;
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .egg-found p {
+    color: #aaa;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+  .egg-found button {
+    padding: 10px 24px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid #7cb868;
+    background: transparent;
+    color: #7cb868;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    transition: all 0.3s;
+  }
+  .egg-found button:hover { background: #7cb868; color: #0a0a0a; }
+
+  /* Confetti */
+  @keyframes confetti-fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  @media (max-width: 800px) {
+    .hero { flex-direction: column; gap: 2rem; padding: 2rem 1rem; }
+    .text-side { text-align: center; }
+    .text-side h1 { font-size: 2.8rem; }
+    .photo-frame { width: 280px; height: 360px; transform: none; }
+    .divider { margin: 1.5rem auto; }
+    .trophy-row { justify-content: center; }
+    .activities { padding: 1rem; }
+    .bingo-cell { font-size: 0.75rem; padding: 8px; }
+    .memory-board { gap: 6px; max-width: 340px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating particles -->
+<script>
+for (let i = 0; i < 25; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random() * 100 + 'vw';
+  p.style.animationDuration = (6 + Math.random() * 10) + 's';
+  p.style.animationDelay = (Math.random() * 8) + 's';
+  p.style.width = p.style.height = (2 + Math.random() * 3) + 'px';
+  document.body.appendChild(p);
+}
+</script>
+
+<div class="hero">
+  <div class="photo-side">
+    <div class="photo-frame">
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+      <img src="memory%20bilder/erik1.jpg" alt="Erik Fretheim">
+    </div>
+  </div>
+
+  <div class="text-side">
+    <div class="star-line">&#9733; &#9733; &#9733; En hyllest &#9733; &#9733; &#9733;</div>
+    <h1>Erik<br>Fretheim</h1>
+    <div class="subtitle">En legende blant oss</div>
+    <div class="divider"></div>
+    <div class="tribute-text">
+      <p>
+        Sønn av den fremragende standup-komikeren Atle Fretheim, og med en lys fremtid innenfor komikk selv. Erik er en mann med mange lag &mdash; en freak in the sheets (altså: han ruler i Excel), glad i en kald lager eller en god IPA i solen, og eier av det sjeldne syndromet kjent som Martine-blindhet. Han har også en forkjærlighet for god hvitvin, og nyter gjerne et glass ute på Løkka eller St.Hanshaugen.
+      </p>
+      <div class="quote-block">
+        <p>
+          &laquo;Han bor kanskje fysisk i Drøbak, men i hjertet bor han midt i Oslo. Løkka, St.Hanshaugen &mdash; det er der sjelen hans hører hjemme.&raquo;
+        </p>
+      </div>
+      <p>
+        Med romantiske utfordringer som Rocky og Lynx (to forskjellige jenter, ja), den fortsatt umestrede kunsten å ta av BH-en, og en uimotståelig trang til å kjøpe selvedge jeans, er Erik en mann på en evig reise mot storhet. Han gleder seg til å bli 18 så han endelig kan dra på Nieu Grünerløkka eller ta et glass vin på Løkka eller St.Hanshaugen. Av og til liker han å <span class="hint-420" onclick="foundHint(1)">&laquo;slappe av med urter&raquo;</span> &mdash; en mann trenger jo sine ritualer. Rett øynene mot ham &mdash; for dette er bare begynnelsen.
+      </p>
+    </div>
+
+    <div class="trophy-row">
+      <div class="trophy-item"><span class="icon">&#127942;</span> Excel-kongen</div>
+      <div class="trophy-item"><span class="icon">&#127866;</span> Lager &amp; Hvitvin</div>
+      <div class="trophy-item"><span class="icon">&#127908;</span> Standup-arving</div>
+      <div class="trophy-item"><span class="icon">&#128064;</span> Martine-blind</div>
+      <div class="trophy-item"><span class="icon">&#128086;</span> Raw Denim</div>
+      <div class="trophy-item"><span class="icon">&#127751;</span> Drøbak &rarr; Oslo</div>
+      <div class="trophy-item hint-420" onclick="foundHint(3)" style="cursor:pointer"><span class="icon">&#127807;</span> Naturmenneske</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Activities Section ── -->
+<div class="activities">
+  <h2>Aktiviteter</h2>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('guestbook',this)">Gjestebok</button>
+    <button class="tab-btn" onclick="switchTab('quiz',this)">Erik Quiz</button>
+    <button class="tab-btn" onclick="switchTab('applause',this)">Applaus</button>
+    <button class="tab-btn" onclick="switchTab('bingo',this)">Erik Bingo</button>
+    <button class="tab-btn" onclick="switchTab('poll',this)">Avstemning</button>
+    <button class="tab-btn" onclick="switchTab('memory',this)">Memory</button>
+    <button class="tab-btn" onclick="switchTab('smoke',this)" id="smoke-tab-btn" style="display:none">🌿 Urter</button>
+  </div>
+
+  <!-- Guestbook -->
+  <div class="tab-content active" id="tab-guestbook">
+    <div class="guestbook-form">
+      <input type="text" id="gb-name" placeholder="Ditt navn" maxlength="40">
+      <textarea id="gb-msg" placeholder="Skriv en hilsen til Erik..."></textarea>
+      <button class="gb-submit" onclick="addGuestbookEntry()">Send hilsen</button>
+    </div>
+    <div class="gb-entries" id="gb-entries"></div>
+  </div>
+
+  <!-- Quiz -->
+  <div class="tab-content" id="tab-quiz">
+    <div class="quiz-card" id="quiz-card"></div>
+  </div>
+
+  <!-- Applause -->
+  <div class="tab-content" id="tab-applause">
+    <div class="applause-area">
+      <p style="color:#888; margin-bottom:1.5rem; font-size:0.9rem;">Trykk for å gi Erik den applausen han fortjener!</p>
+      <button class="clap-btn" id="clap-btn" onclick="doClap()">&#128079;</button>
+      <div class="clap-count" id="clap-count">0</div>
+      <div class="clap-label">Runder med applaus</div>
+    </div>
+  </div>
+
+  <!-- Poll -->
+  <div class="tab-content" id="tab-poll">
+    <div class="poll-area" id="poll-area"></div>
+  </div>
+
+  <!-- Smoke Simulator -->
+  <div class="tab-content" id="tab-smoke">
+    <div class="smoke-sim">
+      <p style="color:#888; text-align:center; margin-bottom:0.5rem; font-size:0.9rem;">Du fant påskeegget! 🥚🌿</p>
+      <p style="color:#7cb868; text-align:center; margin-bottom:1.5rem; font-size:1.1rem; font-family:'Playfair Display',serif;">Eriks Hemmelige Hasj-simulator</p>
+      <div class="smoke-scene" id="smoke-scene">
+        <div class="joint" id="joint">
+          <div class="joint-body"></div>
+          <div class="joint-tip" id="joint-tip"></div>
+          <div class="joint-cherry" id="joint-cherry"></div>
+        </div>
+        <div class="smoke-container" id="smoke-container"></div>
+      </div>
+      <button class="smoke-btn" id="smoke-btn" onclick="takeHit()">💨 Ta et trekk</button>
+      <div class="smoke-count" id="smoke-count">0</div>
+      <div class="smoke-label">Trekk tatt av alle besøkende</div>
+      <div class="smoke-status" id="smoke-status"></div>
+    </div>
+  </div>
+
+  <!-- Memory -->
+  <div class="tab-content" id="tab-memory">
+    <div class="memory-stats">
+      <div class="memory-stat"><div class="memory-stat-val" id="mem-moves">0</div><div class="memory-stat-label">Trekk</div></div>
+      <div class="memory-stat"><div class="memory-stat-val" id="mem-pairs">0/8</div><div class="memory-stat-label">Par funnet</div></div>
+    </div>
+    <div class="memory-board" id="memory-board"></div>
+    <div id="memory-win-msg"></div>
+    <button class="bingo-reset" onclick="initMemory()">Nytt spill</button>
+  </div>
+
+  <!-- Bingo -->
+  <div class="tab-content" id="tab-bingo">
+    <p style="color:#888; text-align:center; margin-bottom:1.5rem; font-size:0.9rem;">Klikk av ting som stemmer om Erik. F&aring; tre p&aring; rad!</p>
+    <div class="bingo-board" id="bingo-board"></div>
+    <div id="bingo-status" class="bingo-status"></div>
+    <button class="bingo-reset" onclick="resetBingo()">Nytt brett</button>
+  </div>
+</div>
+
+<div class="bottom-bar">
+  Dedikert til Erik Fretheim &mdash; i all tid &mdash; <span class="hint-420" onclick="foundHint(2)" style="cursor:pointer" title="Hmm... hva betyr dette?">4:20</span> &#127807;
+</div>
+
+<script>
+// ── Tab switching ──
+function switchTab(id, btnEl) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (btnEl) btnEl.classList.add('active');
+  else if (event && event.target) event.target.classList.add('active');
+  if (id === 'poll') loadPoll();
+}
+
+// ── Guestbook (shared via server) ──
+function loadGuestbook() {
+  fetch('/api/guestbook')
+    .then(r => r.json())
+    .then(entries => {
+      const container = document.getElementById('gb-entries');
+      container.innerHTML = '';
+      entries.slice().reverse().forEach(e => {
+        const div = document.createElement('div');
+        div.className = 'gb-entry';
+        div.innerHTML = `<div class="gb-name">${escHtml(e.name)}</div><div class="gb-msg">${escHtml(e.msg)}</div><div class="gb-time">${e.time}</div>`;
+        container.appendChild(div);
+      });
+    })
+    .catch(() => {});
+}
+function addGuestbookEntry() {
+  const name = document.getElementById('gb-name').value.trim();
+  const msg = document.getElementById('gb-msg').value.trim();
+  if (!name || !msg) return;
+  const btn = document.querySelector('.gb-submit');
+  btn.textContent = 'Sender...';
+  btn.style.pointerEvents = 'none';
+  fetch('/api/guestbook', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, msg })
+  })
+  .then(() => {
+    document.getElementById('gb-name').value = '';
+    document.getElementById('gb-msg').value = '';
+    loadGuestbook();
+  })
+  .finally(() => {
+    btn.textContent = 'Send hilsen';
+    btn.style.pointerEvents = '';
+  });
+}
+function escHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+loadGuestbook();
+// Auto-refresh guestbook every 10 seconds
+setInterval(loadGuestbook, 10000);
+
+// ── Quiz ──
+const quizData = [
+  { q: "Hva heter Eriks far, som er en kjent standup-komiker?", opts: ["Arne Fretheim", "Atle Fretheim", "Anders Fretheim", "Aksel Fretheim"], correct: 1 },
+  { q: "Hva betyr det at Erik er 'a freak in the sheets'?", opts: ["Han snakker i søvne", "Han ruler i Excel", "Han har 12 dyner", "Han breakdancer i sengen"], correct: 1 },
+  { q: "Hva er Eriks sjeldne syndrom?", opts: ["Farge-blind", "Martine-blind", "Tinder-blind", "Fredag-blind"], correct: 1 },
+  { q: "Hva drikker Erik helst?", opts: ["Bare kaffe", "Lys lager, IPA og god hvitvin", "Rødvin og whiskey", "Kun energidrikk"], correct: 1 },
+  { q: "Hva har Erik ennå IKKE mestret?", opts: ["Excel-formler", "Standup", "Å ta av BH-en", "Å drikke øl"], correct: 2 },
+  { q: "Hvem er Rocky og Lynx?", opts: ["To forskjellige jenter Erik har vært med", "Eriks katter", "Eriks treningsprogram", "To barer i Oslo"], correct: 0 },
+  { q: "Hvor gleder Erik seg til å dra når han blir 18?", opts: ["Ibiza", "Nieu Grünerløkka", "Las Vegas", "Roskildefestivalen"], correct: 1 },
+  { q: "Hva handler Erik gjerne?", opts: ["Krypto", "Raw denim selvedge jeans", "Sneakers", "Vinyler"], correct: 1 },
+  { q: "Hvor bor Erik fysisk?", opts: ["Grünerløkka", "St.Hanshaugen", "Drøbak", "Frogner"], correct: 2 },
+  { q: "Hva har Erik en lys fremtid innenfor?", opts: ["Regneark", "Standup og komikk", "Profesjonell BH-åpning", "Alt over"], correct: 1 }
+];
+let quizIdx = 0, quizScore = 0;
+
+function renderQuiz() {
+  const card = document.getElementById('quiz-card');
+  if (quizIdx >= quizData.length) {
+    const pct = Math.round((quizScore / quizData.length) * 100);
+    const msg = pct === 100 ? 'Du kjenner Erik bedre enn noen!' : pct >= 60 ? 'Solid! Du kjenner Erik godt.' : 'Du har mer å lære om legenden Erik!';
+    card.innerHTML = `<div class="quiz-result"><div class="score-label">Resultat</div><div class="score-big">${quizScore}/${quizData.length}</div><div class="score-msg">${msg}</div><button class="quiz-restart" onclick="quizIdx=0;quizScore=0;renderQuiz()">Prøv igjen</button></div>`;
+    return;
+  }
+  const q = quizData[quizIdx];
+  card.innerHTML = `<div class="quiz-progress">Spørsmål ${quizIdx+1} av ${quizData.length}</div><div class="quiz-question">${q.q}</div><div class="quiz-options">${q.opts.map((o,i) => `<div class="quiz-opt" onclick="answerQuiz(${i})">${o}</div>`).join('')}</div>`;
+}
+function answerQuiz(idx) {
+  const q = quizData[quizIdx];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach((o, i) => {
+    o.style.pointerEvents = 'none';
+    if (i === q.correct) o.classList.add('correct');
+    else if (i === idx) o.classList.add('wrong');
+  });
+  if (idx === q.correct) quizScore++;
+  setTimeout(() => { quizIdx++; renderQuiz(); }, 1000);
+}
+renderQuiz();
+
+// ── Applause (shared via server) ──
+let clapCount = 0;
+function loadClaps() {
+  fetch('/api/claps').then(r => r.json()).then(d => {
+    clapCount = d.count || 0;
+    document.getElementById('clap-count').textContent = clapCount;
+  }).catch(() => {});
+}
+loadClaps();
+setInterval(loadClaps, 10000);
+
+function doClap() {
+  fetch('/api/claps', { method: 'POST' })
+    .then(r => r.json())
+    .then(d => {
+      clapCount = d.count || clapCount + 1;
+      document.getElementById('clap-count').textContent = clapCount;
+    })
+    .catch(() => { clapCount++; document.getElementById('clap-count').textContent = clapCount; });
+  const btn = document.getElementById('clap-btn');
+  btn.classList.remove('boom');
+  void btn.offsetWidth;
+  btn.classList.add('boom');
+
+  // Spawn particles
+  const emojis = ['👏', '⭐', '🌟', '✨', '🏆'];
+  for (let i = 0; i < 6; i++) {
+    const p = document.createElement('div');
+    p.className = 'clap-particle';
+    p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    const angle = (Math.PI * 2 * i) / 6;
+    const dist = 60 + Math.random() * 80;
+    p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    p.style.setProperty('--dy', Math.sin(angle) * dist - 40 + 'px');
+    const rect = btn.getBoundingClientRect();
+    p.style.left = (rect.left + rect.width/2 - 12) + 'px';
+    p.style.top = (rect.top + rect.height/2 - 12 + window.scrollY) + 'px';
+    p.style.position = 'absolute';
+    document.querySelector('.applause-area').style.position = 'relative';
+    document.querySelector('.applause-area').appendChild(p);
+    setTimeout(() => p.remove(), 800);
+  }
+}
+
+// ── Bingo ──
+const bingoItems = [
+  "Martine-blind", "Excel-freak", "Lys lager i solen",
+  "Sønn av Atle", "Sliter med BH-en", "Rocky-jenta",
+  "Lynx-jenta", "Standup-arving", "Freak in the sheets",
+  "Selvedge jeans", "Drøbak-gutten", "Hvitvin-entusiast",
+  "Nieu Grünerløkka", "Slapper av med urter", "Oslohjerte",
+  "Vin på St.Hanshaugen"
+];
+let bingoState = [];
+
+function initBingo() {
+  const shuffled = bingoItems.sort(() => Math.random() - 0.5).slice(0, 9);
+  bingoState = shuffled.map(text => ({ text, checked: false }));
+  renderBingo();
+}
+function renderBingo() {
+  const board = document.getElementById('bingo-board');
+  board.innerHTML = '';
+  bingoState.forEach((cell, i) => {
+    const div = document.createElement('div');
+    div.className = 'bingo-cell' + (cell.checked ? ' checked' : '');
+    div.textContent = cell.text;
+    div.onclick = () => toggleBingo(i);
+    board.appendChild(div);
+  });
+  checkBingoWin();
+}
+function toggleBingo(i) {
+  bingoState[i].checked = !bingoState[i].checked;
+  renderBingo();
+}
+function checkBingoWin() {
+  const c = bingoState.map(s => s.checked);
+  const lines = [
+    [0,1,2],[3,4,5],[6,7,8], // rows
+    [0,3,6],[1,4,7],[2,5,8], // cols
+    [0,4,8],[2,4,6]          // diags
+  ];
+  const won = lines.some(l => l.every(i => c[i]));
+  const status = document.getElementById('bingo-status');
+  if (won) {
+    status.innerHTML = '<div class="bingo-win">BINGO! Erik er stolt!</div>';
+    // Confetti
+    const colors = ['#ffd700', '#ff4444', '#4444ff', '#44ff44', '#ff44ff'];
+    for (let i = 0; i < 40; i++) {
+      setTimeout(() => {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.width = (4 + Math.random() * 8) + 'px';
+        piece.style.height = (4 + Math.random() * 8) + 'px';
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        piece.style.animationDuration = (2 + Math.random() * 3) + 's';
+        piece.style.position = 'fixed';
+        piece.style.top = '-10px';
+        piece.style.zIndex = '100';
+        piece.style.pointerEvents = 'none';
+        piece.style.animation = `confetti-fall ${2 + Math.random()*3}s linear forwards`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 5000);
+      }, Math.random() * 800);
+    }
+  } else {
+    status.textContent = '';
+  }
+}
+function resetBingo() {
+  initBingo();
+  document.getElementById('bingo-status').textContent = '';
+}
+initBingo();
+
+// ── Poll (shared via server) ──
+const pollQuestions = [
+  { id: 'best-trait', q: 'Hva er Eriks beste egenskap?', opts: ['Excel-skills', 'Humor (arvet fra Atle)', 'Hvitvin-smaken', 'Martine-blindheten', 'Raw denim-stilen'] },
+  { id: 'future-career', q: 'Hva blir Eriks fremtidige karriere?', opts: ['Standup-komiker', 'Excel-konsulent', 'Sommelier', 'Denim-designer', 'BH-ingeniør'] },
+  { id: 'oslo-spot', q: 'Hvor i Oslo passer Erik best?', opts: ['Nieu Grünerløkka', 'Vinbar på St.Hanshaugen', 'Løkka i solen', 'Aker Brygge VIP', 'Han hører til i Drøbak'] },
+  { id: 'superpower', q: 'Hvilken superkraft burde Erik få?', opts: ['Åpne alle BH-er telekinetisk', 'Skille alle Martiner fra hverandre', 'Uendelig hvitvin', 'Standup som hypnotiserer', 'Alltid finne raw denim på salg'] }
+];
+let pollIdx = 0;
+let pollVotes = {}; // local tracking of what user voted
+
+function loadPoll() {
+  const pq = pollQuestions[pollIdx];
+  fetch('/api/poll?id=' + pq.id)
+    .then(r => r.json())
+    .then(data => renderPoll(data))
+    .catch(() => renderPoll({}));
+}
+function renderPoll(serverData) {
+  const pq = pollQuestions[pollIdx];
+  const area = document.getElementById('poll-area');
+  const votes = serverData.votes || {};
+  const total = Object.values(votes).reduce((a,b) => a+b, 0);
+  const userVoted = pollVotes[pq.id] !== undefined;
+
+  let html = `<div class="poll-progress">Avstemning ${pollIdx+1} av ${pollQuestions.length}</div>`;
+  html += `<div class="poll-question-title">${pq.q}</div>`;
+  pq.opts.forEach((opt, i) => {
+    const count = votes[i] || 0;
+    const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+    const isVoted = userVoted && pollVotes[pq.id] === i;
+    html += `<div class="poll-option ${userVoted ? 'voted' : ''}" ${!userVoted ? `onclick="votePoll(${i})"` : ''} style="${isVoted ? 'border-color:#ffd700;' : ''}">
+      <div class="poll-bar" style="width:${userVoted ? pct : 0}%"></div>
+      <span class="poll-label">${opt}</span>
+      ${userVoted ? `<span class="poll-pct">${pct}%</span>` : ''}
+    </div>`;
+  });
+  html += `<div class="poll-total">${total} stemme${total !== 1 ? 'r' : ''} totalt</div>`;
+  html += `<div class="poll-nav">`;
+  if (pollIdx > 0) html += `<button class="poll-nav-btn" onclick="pollIdx--;loadPoll()">&#8592; Forrige</button>`;
+  if (pollIdx < pollQuestions.length - 1) html += `<button class="poll-nav-btn" onclick="pollIdx++;loadPoll()">Neste &#8594;</button>`;
+  html += `</div>`;
+  area.innerHTML = html;
+}
+function votePoll(optIdx) {
+  const pq = pollQuestions[pollIdx];
+  if (pollVotes[pq.id] !== undefined) return;
+  pollVotes[pq.id] = optIdx;
+  fetch('/api/poll', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: pq.id, vote: optIdx })
+  })
+  .then(r => r.json())
+  .then(data => renderPoll(data))
+  .catch(() => loadPoll());
+}
+// Initial poll load
+loadPoll();
+
+// ── Memory Game ──
+const memoryImages = ['memory%20bilder/erik1.jpg','memory%20bilder/erik2.jpg','memory%20bilder/erik3.jpg','memory%20bilder/erik4.jpg','memory%20bilder/erik5.jpg','memory%20bilder/erik6.jpg','memory%20bilder/erik7.jpg','memory%20bilder/erik8.jpg'];
+let memCards = [], memFlipped = [], memMatched = 0, memMoves = 0, memLocked = false;
+
+function initMemory() {
+  memFlipped = []; memMatched = 0; memMoves = 0; memLocked = false;
+  document.getElementById('mem-moves').textContent = '0';
+  document.getElementById('mem-pairs').textContent = '0/8';
+  document.getElementById('memory-win-msg').innerHTML = '';
+  // Create pairs and shuffle
+  const pairs = [...memoryImages, ...memoryImages];
+  for (let i = pairs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+  }
+  memCards = pairs.map((img, i) => ({ img, id: i, matched: false }));
+  renderMemory();
+}
+
+function renderMemory() {
+  const board = document.getElementById('memory-board');
+  board.innerHTML = '';
+  memCards.forEach((card, i) => {
+    const div = document.createElement('div');
+    div.className = 'memory-card' + (card.matched ? ' matched' : '') + (memFlipped.includes(i) ? ' flipped' : '');
+    div.innerHTML = `<div class="memory-card-inner"><div class="memory-card-back"></div><div class="memory-card-front"><img src="${card.img}" alt="Erik"></div></div>`;
+    if (!card.matched) div.onclick = () => flipCard(i);
+    board.appendChild(div);
+  });
+}
+
+function flipCard(i) {
+  if (memLocked || memFlipped.includes(i) || memCards[i].matched) return;
+  memFlipped.push(i);
+  renderMemory();
+
+  if (memFlipped.length === 2) {
+    memMoves++;
+    document.getElementById('mem-moves').textContent = memMoves;
+    memLocked = true;
+    const [a, b] = memFlipped;
+    if (memCards[a].img === memCards[b].img) {
+      // Match!
+      setTimeout(() => {
+        memCards[a].matched = true;
+        memCards[b].matched = true;
+        memMatched++;
+        document.getElementById('mem-pairs').textContent = memMatched + '/8';
+        memFlipped = [];
+        memLocked = false;
+        renderMemory();
+        if (memMatched === 8) memoryWin();
+      }, 600);
+    } else {
+      // No match — flip back
+      setTimeout(() => {
+        memFlipped = [];
+        memLocked = false;
+        renderMemory();
+      }, 1000);
+    }
+  }
+}
+
+function memoryWin() {
+  document.getElementById('memory-win-msg').innerHTML = `<div class="memory-win"><h3>🏆 Alle par funnet!</h3><p>Du klarte det på ${memMoves} trekk. Erik er imponert!</p></div>`;
+  // Gold confetti
+  const colors = ['#ffd700', '#b8860b', '#ff4444', '#44ff44', '#ff44ff'];
+  for (let i = 0; i < 40; i++) {
+    setTimeout(() => {
+      const piece = document.createElement('div');
+      piece.style.cssText = `position:fixed;top:-10px;left:${Math.random()*100}vw;width:${4+Math.random()*8}px;height:${4+Math.random()*8}px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>0.5?'50%':'0'};z-index:100;pointer-events:none;animation:confetti-fall ${2+Math.random()*3}s linear forwards;`;
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 5000);
+    }, Math.random() * 800);
+  }
+}
+initMemory();
+
+// ── Easter Egg: Click Naturmenneske to unlock ──
+let smokeUnlocked = false;
+function foundHint(n) {
+  if (smokeUnlocked) return;
+  if (n === 3) {
+    // Naturmenneske clicked — show unlock popup
+    smokeUnlocked = true;
+    const popup = document.createElement('div');
+    popup.className = 'egg-found';
+    popup.innerHTML = `
+      <h3>🥚🌿 Påskeegg funnet!</h3>
+      <p>Du fant Eriks hemmelige side! Han er imponert.</p>
+      <button onclick="unlockSmoke(this.parentElement)">Lås opp den hemmelige simulatoren</button>
+    `;
+    document.body.appendChild(popup);
+  }
+}
+function unlockSmoke(popup) {
+  popup.remove();
+  document.getElementById('smoke-tab-btn').style.display = '';
+  switchTab('smoke', document.getElementById('smoke-tab-btn'));
+  // Green confetti
+  const colors = ['#7cb868', '#4a7a3a', '#a0d890', '#ffd700', '#90ee90'];
+  for (let i = 0; i < 30; i++) {
+    setTimeout(() => {
+      const piece = document.createElement('div');
+      piece.style.cssText = `position:fixed;top:-10px;left:${Math.random()*100}vw;width:${4+Math.random()*8}px;height:${4+Math.random()*8}px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>0.5?'50%':'0'};z-index:100;pointer-events:none;animation:confetti-fall ${2+Math.random()*3}s linear forwards;`;
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 5000);
+    }, Math.random() * 600);
+  }
+}
+
+// ── Smoke Simulator (shared via server) ──
+let smokeCount = 0;
+function loadSmoke() {
+  fetch('/api/smoke').then(r => r.json()).then(d => {
+    smokeCount = d.count || 0;
+    document.getElementById('smoke-count').textContent = smokeCount;
+  }).catch(() => {});
+}
+loadSmoke();
+setInterval(loadSmoke, 10000);
+
+const smokeMessages = [
+  "Erik tar et fett drag... 💨",
+  "Hasjen treffer... chill vibes på Løkka 🌿",
+  "Erik ser plutselig alle Martinene som forskjellige...",
+  "Excel-formlene gir plutselig VELDIG mye mening...",
+  "Drøbak føles som Amsterdam nå... 🇳🇱",
+  "Erik vurderer å kjøpe enda en raw denim... genialt",
+  "Hvitvinen smaker ENDA bedre etter dette...",
+  "BH-en åpner seg plutselig av seg selv... magi",
+  "Erik planlegger sin standup... alt er morsomt nå",
+  "Nieu Grünerløkka kaller... men sofaen er SÅ god 🌿",
+  "Erik føler seg ett med universet... og Excel 📊",
+  "Rocky hvem? Lynx hva? Alt er chill nå...",
+  "420 St.Hanshaugen-energi aktivert ✨",
+  "Erik ser dobbelt... to Martineer er bedre enn én",
+  "Grandiosa-cravings incoming... 🍕",
+  "Erik har transcendert... han ER Excel-arket",
+  "Helt ko ko lansen... men på en god måte",
+  "Pappa Atle hadde vært stolt... tror Erik"
+];
+
+let isInhaling = false;
+function takeHit() {
+  if (isInhaling) return;
+  isInhaling = true;
+  const btn = document.getElementById('smoke-btn');
+  const cherry = document.getElementById('joint-cherry');
+  btn.classList.add('inhaling');
+  btn.textContent = '🔥 Inhalerer...';
+  cherry.classList.add('lit');
+
+  // After inhale, exhale smoke
+  setTimeout(() => {
+    // Spawn smoke puffs
+    const container = document.getElementById('smoke-container');
+    for (let i = 0; i < 8; i++) {
+      setTimeout(() => {
+        const puff = document.createElement('div');
+        puff.className = 'smoke-puff';
+        const size = 20 + Math.random() * 40;
+        puff.style.width = size + 'px';
+        puff.style.height = size + 'px';
+        puff.style.left = (120 + Math.random() * 60) + 'px';
+        puff.style.bottom = (80 + Math.random() * 30) + 'px';
+        puff.style.setProperty('--sx', (-30 + Math.random() * 60) + 'px');
+        container.appendChild(puff);
+        setTimeout(() => puff.remove(), 3000);
+      }, i * 150);
+    }
+
+    // Update count via server
+    fetch('/api/smoke', { method: 'POST' })
+      .then(r => r.json())
+      .then(d => {
+        smokeCount = d.count || smokeCount + 1;
+        document.getElementById('smoke-count').textContent = smokeCount;
+      })
+      .catch(() => { smokeCount++; document.getElementById('smoke-count').textContent = smokeCount; });
+
+    // Show random message
+    const msg = smokeMessages[Math.floor(Math.random() * smokeMessages.length)];
+    document.getElementById('smoke-status').textContent = msg;
+
+    btn.classList.remove('inhaling');
+    btn.textContent = '💨 Ta et trekk';
+    cherry.classList.remove('lit');
+    isInhaling = false;
+  }, 1500);
+}
+</script>
+
+</body>
+</html>

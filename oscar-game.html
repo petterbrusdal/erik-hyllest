@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oscar Night - The Game</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a0a;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  canvas { display: none; }
+
+  /* Shared screen styles */
+  .screen {
+    display: none;
+    position: absolute;
+    inset: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .screen.active { display: flex; }
+
+  /* ── Title Screen ── */
+  #title-screen {
+    background: radial-gradient(ellipse at 50% 30%, #2a1f00 0%, #0a0a0a 70%);
+  }
+  #title-screen h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    font-weight: 900;
+    background: linear-gradient(180deg, #ffd700 0%, #b8860b 50%, #ffd700 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    letter-spacing: 0.05em;
+    animation: shimmer 3s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.3); }
+  }
+  #title-screen p {
+    font-size: 1.2rem;
+    color: #998a5e;
+    margin: 1rem 0 2.5rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 300;
+  }
+  .btn {
+    font-family: 'Inter', sans-serif;
+    padding: 16px 48px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border: 2px solid #ffd700;
+    background: transparent;
+    color: #ffd700;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: all 0.3s;
+  }
+  .btn:hover {
+    background: #ffd700;
+    color: #0a0a0a;
+  }
+
+  /* ── Setup Screen ── */
+  #setup-screen {
+    background: radial-gradient(ellipse at 50% 30%, #1a1200 0%, #0a0a0a 70%);
+  }
+  #setup-screen h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    color: #ffd700;
+    margin-bottom: 2rem;
+  }
+  .setup-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    width: 380px;
+    max-width: 90vw;
+  }
+  .setup-form label {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #998a5e;
+  }
+  .setup-form input, .setup-form select {
+    padding: 12px 16px;
+    font-size: 1rem;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  .setup-form input:focus, .setup-form select:focus {
+    border-color: #ffd700;
+  }
+  .setup-form select option { background: #1a1a1a; }
+
+  /* ── Game Screen ── */
+  #game-screen {
+    background: #0a0a0a;
+    overflow: hidden;
+  }
+
+  /* Red carpet walk */
+  #carpet-scene {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  #carpet-scene .crowd {
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 40%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+    overflow: hidden;
+  }
+  .crowd-person {
+    width: 18px;
+    height: 30px;
+    background: #222;
+    border-radius: 50% 50% 0 0;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .crowd-person .head {
+    width: 10px;
+    height: 10px;
+    background: #444;
+    border-radius: 50%;
+    position: absolute;
+    top: -8px;
+    left: 4px;
+  }
+  #carpet {
+    width: 200px;
+    height: 65%;
+    background: linear-gradient(180deg, #8b0000 0%, #cc0000 50%, #8b0000 100%);
+    position: relative;
+    border-top: 4px solid #ffd700;
+  }
+  #carpet .rope-left, #carpet .rope-right {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: repeating-linear-gradient(180deg, #ffd700 0px, #ffd700 20px, transparent 20px, transparent 30px);
+  }
+  #carpet .rope-left { left: -15px; }
+  #carpet .rope-right { right: -15px; }
+
+  #player-char {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    transition: bottom 0.05s linear;
+    z-index: 10;
+  }
+  .char-body {
+    width: 30px;
+    height: 50px;
+    border-radius: 8px 8px 0 0;
+    position: relative;
+  }
+  .char-body .head {
+    width: 22px;
+    height: 22px;
+    background: #deb887;
+    border-radius: 50%;
+    position: absolute;
+    top: -18px;
+    left: 4px;
+  }
+  .char-body .arm-l, .char-body .arm-r {
+    width: 8px;
+    height: 25px;
+    background: inherit;
+    position: absolute;
+    top: 8px;
+    border-radius: 4px;
+  }
+  .char-body .arm-l { left: -10px; transform: rotate(10deg); }
+  .char-body .arm-r { right: -10px; transform: rotate(-10deg); }
+
+  /* Camera flashes */
+  .flash {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: #fff;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: flash-pop 0.3s ease-out forwards;
+    z-index: 5;
+  }
+  @keyframes flash-pop {
+    0% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(5); }
+  }
+
+  #carpet-instructions {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ffd700;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    animation: pulse-text 1.5s ease-in-out infinite;
+    white-space: nowrap;
+    z-index: 20;
+  }
+  @keyframes pulse-text {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  /* ── Envelope Scene ── */
+  #envelope-scene {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 50% 50%, #1a1200 0%, #0a0a0a 70%);
+  }
+  #envelope-scene.active { display: flex; }
+
+  .envelope-container {
+    position: relative;
+    width: 320px;
+    height: 200px;
+    cursor: pointer;
+    perspective: 800px;
+  }
+  .envelope {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #daa520, #b8860b);
+    border-radius: 4px;
+    position: relative;
+    box-shadow: 0 10px 40px rgba(218,165,32,0.3);
+  }
+  .envelope .flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 50%;
+    background: linear-gradient(180deg, #c4960f, #daa520);
+    clip-path: polygon(0 0, 50% 100%, 100% 0);
+    transform-origin: top center;
+    transition: transform 0.8s ease-in-out;
+    z-index: 2;
+  }
+  .envelope.opened .flap {
+    transform: rotateX(180deg);
+  }
+  .envelope .seal {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 50px;
+    height: 50px;
+    background: #8b0000;
+    border-radius: 50%;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    transition: opacity 0.3s;
+  }
+  .envelope.opened .seal { opacity: 0; }
+
+  .card-inside {
+    position: absolute;
+    top: 20%;
+    left: 10%;
+    width: 80%;
+    background: #fffff0;
+    color: #1a1a1a;
+    padding: 20px;
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    border-radius: 2px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.6s ease 0.4s;
+  }
+  .envelope.opened .card-inside {
+    opacity: 1;
+    transform: translateY(-40px);
+  }
+  .card-inside .category {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: #888;
+    margin-bottom: 8px;
+  }
+  .card-inside .winner-name {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #8b0000;
+  }
+  .card-inside .film-name {
+    font-size: 0.9rem;
+    color: #555;
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  #envelope-prompt {
+    margin-top: 80px;
+    color: #998a5e;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    animation: pulse-text 1.5s ease-in-out infinite;
+  }
+
+  /* ── Stage / Speech Scene ── */
+  #stage-scene {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    background: radial-gradient(ellipse at 50% 20%, #2a1f00 0%, #0a0a0a 80%);
+  }
+  #stage-scene.active { display: flex; }
+
+  .spotlight {
+    position: absolute;
+    top: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: 500px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,215,0,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .podium {
+    width: 120px;
+    height: 80px;
+    background: linear-gradient(180deg, #2a2a2a, #1a1a1a);
+    border-top: 3px solid #ffd700;
+    position: relative;
+    margin-bottom: 0;
+    z-index: 2;
+  }
+  .podium .mic {
+    position: absolute;
+    top: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 35px;
+    background: #555;
+  }
+  .podium .mic::after {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: -4px;
+    width: 12px;
+    height: 12px;
+    background: #333;
+    border-radius: 50%;
+  }
+
+  .oscar-trophy {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    animation: trophy-glow 2s ease-in-out infinite;
+    z-index: 3;
+  }
+  @keyframes trophy-glow {
+    0%, 100% { filter: drop-shadow(0 0 10px rgba(255,215,0,0.5)); }
+    50% { filter: drop-shadow(0 0 25px rgba(255,215,0,0.8)); }
+  }
+
+  .speech-area {
+    position: absolute;
+    top: 10%;
+    width: 600px;
+    max-width: 90vw;
+    text-align: center;
+    z-index: 10;
+  }
+  .speech-area h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: #ffd700;
+    margin-bottom: 0.5rem;
+  }
+  .speech-area .subtitle {
+    font-size: 0.85rem;
+    color: #777;
+    margin-bottom: 1.5rem;
+  }
+
+  .speech-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+  .speech-choice {
+    width: 100%;
+    max-width: 500px;
+    padding: 14px 20px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid #333;
+    color: #ccc;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+    line-height: 1.4;
+  }
+  .speech-choice:hover {
+    border-color: #ffd700;
+    color: #fff;
+    background: rgba(255,215,0,0.08);
+  }
+  .speech-choice.selected {
+    border-color: #ffd700;
+    background: rgba(255,215,0,0.15);
+    color: #ffd700;
+  }
+
+  .audience-reaction {
+    position: absolute;
+    bottom: 15%;
+    width: 100%;
+    text-align: center;
+    z-index: 10;
+  }
+  .reaction-bar {
+    width: 300px;
+    max-width: 80vw;
+    height: 8px;
+    background: #222;
+    border-radius: 4px;
+    margin: 0 auto 8px;
+    overflow: hidden;
+  }
+  .reaction-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #8b0000, #ffd700);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+  .reaction-label {
+    font-size: 0.8rem;
+    color: #998a5e;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .reaction-emoji {
+    font-size: 2rem;
+    margin-top: 8px;
+    min-height: 2.5rem;
+  }
+
+  /* Music playing indicator */
+  .music-indicator {
+    position: absolute;
+    bottom: 5%;
+    right: 5%;
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    opacity: 0;
+    transition: opacity 1s;
+    z-index: 10;
+  }
+  .music-indicator.playing { opacity: 1; }
+  .music-bar {
+    width: 4px;
+    background: #ffd700;
+    border-radius: 2px;
+    animation: music-bounce 0.8s ease-in-out infinite;
+  }
+  .music-bar:nth-child(1) { height: 10px; animation-delay: 0s; }
+  .music-bar:nth-child(2) { height: 18px; animation-delay: 0.15s; }
+  .music-bar:nth-child(3) { height: 12px; animation-delay: 0.3s; }
+  .music-bar:nth-child(4) { height: 20px; animation-delay: 0.1s; }
+  .music-bar:nth-child(5) { height: 8px; animation-delay: 0.25s; }
+  @keyframes music-bounce {
+    0%, 100% { transform: scaleY(0.3); }
+    50% { transform: scaleY(1); }
+  }
+
+  /* ── Results Screen ── */
+  #results-screen {
+    background: radial-gradient(ellipse at 50% 30%, #2a1f00 0%, #0a0a0a 70%);
+    gap: 1.5rem;
+  }
+  #results-screen .big-trophy {
+    font-size: 6rem;
+    animation: trophy-glow 2s ease-in-out infinite;
+  }
+  #results-screen h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    color: #ffd700;
+  }
+  .results-stats {
+    display: flex;
+    gap: 3rem;
+    margin: 1rem 0;
+  }
+  .stat {
+    text-align: center;
+  }
+  .stat .stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    color: #ffd700;
+  }
+  .stat .stat-label {
+    font-size: 0.8rem;
+    color: #998a5e;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 4px;
+  }
+  .headline {
+    font-size: 1rem;
+    color: #888;
+    font-style: italic;
+    max-width: 500px;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    top: -10px;
+    z-index: 100;
+    pointer-events: none;
+    animation: confetti-fall linear forwards;
+  }
+  @keyframes confetti-fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Particles */
+  .gold-particle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: #ffd700;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: float-up 3s ease-out forwards;
+    opacity: 0;
+  }
+  @keyframes float-up {
+    0% { opacity: 0; transform: translateY(0); }
+    20% { opacity: 0.8; }
+    100% { opacity: 0; transform: translateY(-200px); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Title Screen -->
+<div id="title-screen" class="screen active">
+  <h1>Oscar Night</h1>
+  <p>Your moment of glory awaits</p>
+  <button class="btn" onclick="showScreen('setup-screen')">Begin</button>
+</div>
+
+<!-- Setup Screen -->
+<div id="setup-screen" class="screen">
+  <h2>Your Nomination</h2>
+  <div class="setup-form">
+    <label>Your Name</label>
+    <input type="text" id="player-name" placeholder="Enter your name" maxlength="30" value="">
+    <label>Your Film</label>
+    <input type="text" id="film-name" placeholder="Enter your film title" maxlength="40" value="">
+    <label>Category</label>
+    <select id="category">
+      <option value="Best Picture">Best Picture</option>
+      <option value="Best Director">Best Director</option>
+      <option value="Best Actor">Best Actor</option>
+      <option value="Best Actress">Best Actress</option>
+      <option value="Best Original Screenplay">Best Original Screenplay</option>
+      <option value="Best Cinematography">Best Cinematography</option>
+      <option value="Best Animated Feature">Best Animated Feature</option>
+    </select>
+    <label>Outfit Color</label>
+    <select id="outfit-color">
+      <option value="#1a1a2e">Midnight Black</option>
+      <option value="#8b0000">Crimson Red</option>
+      <option value="#00008b">Royal Blue</option>
+      <option value="#006400">Emerald Green</option>
+      <option value="#4b0082">Deep Purple</option>
+      <option value="#ffd700">Gold</option>
+      <option value="#f5f5dc">Ivory White</option>
+    </select>
+    <br>
+    <button class="btn" onclick="startGame()">Walk the Red Carpet</button>
+  </div>
+</div>
+
+<!-- Game Screen -->
+<div id="game-screen" class="screen">
+  <!-- Phase 1: Red Carpet -->
+  <div id="carpet-scene">
+    <div class="crowd" id="crowd"></div>
+    <div id="carpet">
+      <div class="rope-left"></div>
+      <div class="rope-right"></div>
+      <div id="player-char">
+        <div class="char-body" id="char-body">
+          <div class="head"></div>
+          <div class="arm-l"></div>
+          <div class="arm-r"></div>
+        </div>
+      </div>
+    </div>
+    <div id="carpet-instructions">Tap / Click to walk forward</div>
+  </div>
+
+  <!-- Phase 2: Envelope -->
+  <div id="envelope-scene">
+    <div class="envelope-container" onclick="openEnvelope()">
+      <div class="envelope" id="envelope">
+        <div class="flap"></div>
+        <div class="seal">&#9733;</div>
+        <div class="card-inside">
+          <div class="category" id="card-category"></div>
+          <div class="winner-name" id="card-winner"></div>
+          <div class="film-name" id="card-film"></div>
+        </div>
+      </div>
+    </div>
+    <div id="envelope-prompt">Click to open the envelope</div>
+  </div>
+
+  <!-- Phase 3: Stage Speech -->
+  <div id="stage-scene">
+    <div class="spotlight"></div>
+    <div class="speech-area" id="speech-area"></div>
+    <div class="oscar-trophy">&#127942;</div>
+    <div class="podium"><div class="mic"></div></div>
+    <div class="audience-reaction" id="audience-reaction" style="display:none;">
+      <div class="reaction-bar"><div class="reaction-fill" id="reaction-fill" style="width:50%"></div></div>
+      <div class="reaction-label" id="reaction-label">Audience Approval</div>
+      <div class="reaction-emoji" id="reaction-emoji"></div>
+    </div>
+    <div class="music-indicator" id="music-indicator">
+      <div class="music-bar"></div>
+      <div class="music-bar"></div>
+      <div class="music-bar"></div>
+      <div class="music-bar"></div>
+      <div class="music-bar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Results Screen -->
+<div id="results-screen" class="screen">
+  <div class="big-trophy">&#127942;</div>
+  <h2 id="results-title"></h2>
+  <div class="results-stats">
+    <div class="stat">
+      <div class="stat-val" id="stat-approval">0%</div>
+      <div class="stat-label">Approval</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="stat-style">0</div>
+      <div class="stat-label">Style Points</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="stat-memorable">0</div>
+      <div class="stat-label">Memorable</div>
+    </div>
+  </div>
+  <div class="headline" id="results-headline"></div>
+  <br>
+  <button class="btn" onclick="location.reload()">Accept Another Award</button>
+</div>
+
+<script>
+// ─── State ───
+const state = {
+  name: '',
+  film: '',
+  category: '',
+  outfitColor: '',
+  approval: 50,
+  style: 0,
+  memorable: 0,
+  speechRound: 0,
+  speechChoices: [],
+};
+
+const speechRounds = [
+  {
+    prompt: "You reach the microphone. The audience is watching. How do you start?",
+    subtitle: "First impressions matter...",
+    choices: [
+      { text: "\"Oh my God... I can't believe this is happening. I didn't prepare anything!\"", approval: 10, style: 5, memorable: 8, tag: "humble" },
+      { text: "\"Thank you, Academy. I've dreamed of this moment since I was five years old.\"", approval: 15, style: 10, memorable: 5, tag: "classic" },
+      { text: "\"Finally. It took you long enough.\" *winks at camera*", approval: -5, style: 20, memorable: 15, tag: "cocky" },
+      { text: "*Takes a deep breath, holds the Oscar up, and just stares at it in silence for 5 seconds*", approval: 8, style: 15, memorable: 12, tag: "dramatic" },
+    ]
+  },
+  {
+    prompt: "The audience settles. Time for the heart of your speech.",
+    subtitle: "Who do you thank?",
+    choices: [
+      { text: "\"I want to thank my family. Mom, Dad \u2014 you sacrificed everything for this dream.\"", approval: 20, style: 5, memorable: 8, tag: "family" },
+      { text: "\"This belongs to every person on the crew who worked 18-hour days and never complained.\"", approval: 18, style: 12, memorable: 6, tag: "crew" },
+      { text: "\"I'd like to thank my therapist, my cat, and honestly, myself. I worked really hard.\"", approval: 5, style: 18, memorable: 15, tag: "funny" },
+      { text: "\"This award isn't about me. It's about the story we told and why it matters.\"", approval: 15, style: 15, memorable: 10, tag: "meaningful" },
+    ]
+  },
+  {
+    prompt: "The orchestra starts to play you off... but you still have the mic!",
+    subtitle: "How do you finish?",
+    choices: [
+      { text: "\"And one more thing \u2014\" *music gets louder* \"\u2014 NEVER GIVE UP ON YOUR DREAMS!\" *drops mic*", approval: 10, style: 20, memorable: 20, tag: "rebel" },
+      { text: "*Tears streaming* \"Thank you... thank you all so much.\" *gracefully exits*", approval: 20, style: 10, memorable: 8, tag: "graceful" },
+      { text: "\"I know I'm out of time, but I promised my grandma I'd say her name. Hi, Nana Rose!\"", approval: 18, style: 8, memorable: 15, tag: "sweet" },
+      { text: "*Starts dancing off stage with the Oscar held high like a championship trophy*", approval: 5, style: 25, memorable: 25, tag: "wild" },
+    ]
+  }
+];
+
+const headlines = {
+  legendary: [
+    "gives a speech for the ages \u2014 Hollywood will never be the same",
+    "delivers the most iconic Oscar moment in Academy history",
+    "brings the Dolby Theatre to its feet with unforgettable speech"
+  ],
+  great: [
+    "charms Hollywood with heartfelt acceptance speech",
+    "delivers a memorable night at the Academy Awards",
+    "wins hearts alongside the golden statuette"
+  ],
+  good: [
+    "graciously accepts the Academy Award",
+    "has a solid night at the Oscars",
+    "takes home the gold with a classic speech"
+  ],
+  mixed: [
+    "has an... interesting night at the Oscars",
+    "leaves the audience buzzing \u2014 for better or worse",
+    "provides the water-cooler moment of the night"
+  ],
+  chaotic: [
+    "goes viral after chaotic Oscar acceptance",
+    "breaks the internet with unhinged acceptance speech",
+    "gives a speech nobody will forget (for all the wrong reasons)"
+  ]
+};
+
+// ─── Screen Management ───
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ─── Game Start ───
+function startGame() {
+  state.name = document.getElementById('player-name').value.trim() || 'Anonymous Star';
+  state.film = document.getElementById('film-name').value.trim() || 'Untitled Masterpiece';
+  state.category = document.getElementById('category').value;
+  state.outfitColor = document.getElementById('outfit-color').value;
+
+  document.getElementById('char-body').style.background = state.outfitColor;
+  document.getElementById('char-body').querySelector('.arm-l').style.background = state.outfitColor;
+  document.getElementById('char-body').querySelector('.arm-r').style.background = state.outfitColor;
+
+  // Fill crowd
+  const crowd = document.getElementById('crowd');
+  crowd.innerHTML = '';
+  for (let i = 0; i < 80; i++) {
+    const p = document.createElement('div');
+    p.className = 'crowd-person';
+    p.style.height = (25 + Math.random() * 15) + 'px';
+    p.innerHTML = '<div class="head"></div>';
+    crowd.appendChild(p);
+  }
+
+  showScreen('game-screen');
+  startCarpetWalk();
+}
+
+// ─── Red Carpet Walk ───
+function startCarpetWalk() {
+  const player = document.getElementById('player-char');
+  const carpet = document.getElementById('carpet');
+  const carpetScene = document.getElementById('carpet-scene');
+  let pos = 20;
+  const target = carpet.offsetHeight - 80;
+  let walking = false;
+  let flashInterval;
+
+  // Flash cameras
+  flashInterval = setInterval(() => {
+    const flash = document.createElement('div');
+    flash.className = 'flash';
+    flash.style.left = (Math.random() * 100) + '%';
+    flash.style.top = (Math.random() * 40) + '%';
+    carpetScene.appendChild(flash);
+    setTimeout(() => flash.remove(), 400);
+  }, 300);
+
+  function step() {
+    if (pos >= target) {
+      clearInterval(flashInterval);
+      document.getElementById('carpet-instructions').style.display = 'none';
+      setTimeout(() => transitionToEnvelope(), 600);
+      return;
+    }
+    pos += 8;
+    player.style.bottom = pos + 'px';
+    state.style += 1;
+
+    // Wave animation
+    const armR = player.querySelector('.arm-r');
+    armR.style.transform = `rotate(${-40 + Math.sin(pos / 15) * 20}deg)`;
+  }
+
+  const clickHandler = (e) => {
+    e.preventDefault();
+    step();
+  };
+  carpetScene.addEventListener('click', clickHandler);
+  carpetScene.addEventListener('touchstart', clickHandler);
+
+  // Store for cleanup
+  carpetScene._clickHandler = clickHandler;
+}
+
+// ─── Envelope Phase ───
+function transitionToEnvelope() {
+  document.getElementById('carpet-scene').style.display = 'none';
+  const envScene = document.getElementById('envelope-scene');
+  envScene.classList.add('active');
+  envScene.style.display = 'flex';
+
+  document.getElementById('card-category').textContent = state.category;
+  document.getElementById('card-winner').textContent = state.name;
+  document.getElementById('card-film').textContent = state.film;
+}
+
+function openEnvelope() {
+  const env = document.getElementById('envelope');
+  if (env.classList.contains('opened')) return;
+  env.classList.add('opened');
+  document.getElementById('envelope-prompt').style.display = 'none';
+
+  // Gold particles
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'gold-particle';
+    p.style.left = (40 + Math.random() * 20) + '%';
+    p.style.top = (40 + Math.random() * 20) + '%';
+    p.style.animationDelay = (Math.random() * 0.5) + 's';
+    document.getElementById('envelope-scene').appendChild(p);
+  }
+
+  setTimeout(() => transitionToStage(), 2500);
+}
+
+// ─── Stage Speech Phase ───
+function transitionToStage() {
+  document.getElementById('envelope-scene').style.display = 'none';
+  const stageScene = document.getElementById('stage-scene');
+  stageScene.classList.add('active');
+  stageScene.style.display = 'flex';
+  document.getElementById('audience-reaction').style.display = 'block';
+  updateReaction();
+
+  showSpeechRound(0);
+}
+
+function showSpeechRound(index) {
+  if (index >= speechRounds.length) {
+    finishSpeech();
+    return;
+  }
+
+  state.speechRound = index;
+  const round = speechRounds[index];
+  const area = document.getElementById('speech-area');
+
+  area.innerHTML = `
+    <h2>${round.prompt}</h2>
+    <p class="subtitle">${round.subtitle}</p>
+    <div class="speech-choices">
+      ${round.choices.map((c, i) => `
+        <div class="speech-choice" onclick="pickChoice(${index}, ${i})">${c.text}</div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function pickChoice(roundIdx, choiceIdx) {
+  const round = speechRounds[roundIdx];
+  const choice = round.choices[choiceIdx];
+
+  // Highlight selection
+  const choices = document.querySelectorAll('.speech-choice');
+  choices.forEach((c, i) => {
+    if (i === choiceIdx) c.classList.add('selected');
+    c.style.pointerEvents = 'none';
+  });
+
+  // Apply scores
+  state.approval = Math.max(0, Math.min(100, state.approval + choice.approval));
+  state.style += choice.style;
+  state.memorable += choice.memorable;
+  state.speechChoices.push(choice.tag);
+
+  updateReaction();
+
+  // If going over time (round 3 rebel choice), show music
+  if (choice.tag === 'rebel' || choice.tag === 'wild') {
+    document.getElementById('music-indicator').classList.add('playing');
+  }
+
+  setTimeout(() => showSpeechRound(roundIdx + 1), 1800);
+}
+
+function updateReaction() {
+  const fill = document.getElementById('reaction-fill');
+  const emoji = document.getElementById('reaction-emoji');
+  fill.style.width = state.approval + '%';
+
+  if (state.approval >= 80) {
+    emoji.textContent = 'Standing ovation!';
+    fill.style.background = 'linear-gradient(90deg, #ffd700, #fff8dc)';
+  } else if (state.approval >= 60) {
+    emoji.textContent = 'Enthusiastic applause';
+  } else if (state.approval >= 40) {
+    emoji.textContent = 'Polite clapping';
+  } else if (state.approval >= 20) {
+    emoji.textContent = 'Awkward silence...';
+    fill.style.background = 'linear-gradient(90deg, #8b0000, #cc4444)';
+  } else {
+    emoji.textContent = 'Audible gasps';
+    fill.style.background = '#8b0000';
+  }
+}
+
+// ─── Finish & Results ───
+function finishSpeech() {
+  // Determine headline tier
+  const total = state.approval + state.style + state.memorable;
+  let tier;
+  if (total >= 130) tier = 'legendary';
+  else if (total >= 100) tier = 'great';
+  else if (total >= 70) tier = 'good';
+  else if (total >= 40) tier = 'mixed';
+  else tier = 'chaotic';
+
+  const tierHeadlines = headlines[tier];
+  const headline = tierHeadlines[Math.floor(Math.random() * tierHeadlines.length)];
+
+  // Show results
+  setTimeout(() => {
+    showScreen('results-screen');
+    document.getElementById('results-title').textContent = `${state.category}`;
+
+    // Animate stats
+    animateValue('stat-approval', 0, state.approval, '%');
+    animateValue('stat-style', 0, state.style, '');
+    animateValue('stat-memorable', 0, state.memorable, '');
+
+    document.getElementById('results-headline').textContent =
+      `"${state.name} ${headline}"  \u2014 The Hollywood Reporter`;
+
+    // Confetti!
+    launchConfetti();
+  }, 800);
+}
+
+function animateValue(id, start, end, suffix) {
+  const el = document.getElementById(id);
+  const duration = 1500;
+  const startTime = performance.now();
+
+  function update(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = Math.round(start + (end - start) * eased);
+    el.textContent = current + suffix;
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+function launchConfetti() {
+  const colors = ['#ffd700', '#ff4444', '#4444ff', '#44ff44', '#ff44ff', '#ffffff', '#ff8800'];
+  for (let i = 0; i < 120; i++) {
+    setTimeout(() => {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.width = (4 + Math.random() * 8) + 'px';
+      piece.style.height = (4 + Math.random() * 8) + 'px';
+      piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+      piece.style.animationDuration = (2 + Math.random() * 3) + 's';
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 5000);
+    }, Math.random() * 1500);
+  }
+}
+</script>
+</body>
+</html>

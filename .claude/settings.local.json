@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /Users/petterbrusdal/Applications/oscar-game -name *.jpg -o -name *.png -o -name *.gif)",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(sips -s format jpeg \"/Users/petterbrusdal/Applications/oscar-game/memory bilder/erik4.jpg\" --out \"/Users/petterbrusdal/Applications/oscar-game/memory bilder/erik4_converted.jpg\")",
+      "Bash(git config:*)",
+      "Bash(git init:*)",
+      "Bash(git add:*)",
+      "Bash(git rm:*)",
+      "Bash(git commit:*)"
+    ]
+  }
+}

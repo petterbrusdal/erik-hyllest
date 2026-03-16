@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Erik Fretheim - En Hyllest</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a0a;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Gold particle background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(255,215,0,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 70% 80%, rgba(255,215,0,0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 4rem 2rem;
+    gap: 4rem;
+    flex-wrap: wrap;
+    z-index: 1;
+  }
+
+  .photo-side {
+    flex: 0 0 auto;
+    position: relative;
+  }
+
+  .photo-frame {
+    width: 340px;
+    height: 440px;
+    border: 3px solid #ffd700;
+    padding: 6px;
+    position: relative;
+    box-shadow:
+      0 0 40px rgba(255,215,0,0.15),
+      0 20px 60px rgba(0,0,0,0.5);
+    background: #111;
+    transform: rotate(-1.5deg);
+    transition: transform 0.4s ease;
+  }
+  .photo-frame:hover {
+    transform: rotate(0deg) scale(1.02);
+  }
+
+  .photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: contrast(1.05);
+  }
+
+  .photo-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.3) 100%);
+    pointer-events: none;
+  }
+
+  /* Corner ornaments */
+  .corner {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-color: #ffd700;
+    border-style: solid;
+    z-index: 2;
+  }
+  .corner.tl { top: -8px; left: -8px; border-width: 2px 0 0 2px; }
+  .corner.tr { top: -8px; right: -8px; border-width: 2px 2px 0 0; }
+  .corner.bl { bottom: -8px; left: -8px; border-width: 0 0 2px 2px; }
+  .corner.br { bottom: -8px; right: -8px; border-width: 0 2px 2px 0; }
+
+  .text-side {
+    max-width: 500px;
+    text-align: left;
+  }
+
+  .star-line {
+    color: #ffd700;
+    font-size: 0.8rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    opacity: 0.7;
+  }
+
+  .text-side h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    font-weight: 900;
+    line-height: 1.1;
+    background: linear-gradient(180deg, #ffd700 0%, #b8860b 40%, #ffd700 80%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+    animation: shimmer 4s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.2); }
+  }
+
+  .subtitle {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: #998a5e;
+    font-style: italic;
+    margin-bottom: 2rem;
+    letter-spacing: 0.02em;
+  }
+
+  .divider {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(90deg, #ffd700, transparent);
+    margin-bottom: 2rem;
+  }
+
+  .tribute-text {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: #bbb;
+    font-weight: 300;
+  }
+  .tribute-text p {
+    margin-bottom: 1.2rem;
+  }
+
+  .quote-block {
+    border-left: 2px solid #ffd700;
+    padding: 1rem 1.5rem;
+    margin: 2rem 0;
+    background: rgba(255,215,0,0.03);
+  }
+  .quote-block p {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: #ddd;
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  .trophy-row {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    flex-wrap: wrap;
+  }
+  .trophy-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255,215,0,0.05);
+    border: 1px solid rgba(255,215,0,0.15);
+    padding: 10px 18px;
+    font-size: 0.85rem;
+    color: #ccc;
+    letter-spacing: 0.05em;
+  }
+  .trophy-item span.icon {
+    font-size: 1.2rem;
+  }
+
+  /* Floating gold particles */
+  .particle {
+    position: fixed;
+    width: 3px;
+    height: 3px;
+    background: #ffd700;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 0;
+    animation: drift linear infinite;
+  }
+  @keyframes drift {
+    0% { opacity: 0; transform: translateY(100vh) scale(0); }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.2; }
+    100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+  }
+
+  /* Bottom bar */
+  .bottom-bar {
+    position: relative;
+    text-align: center;
+    padding: 2rem;
+    color: #555;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    z-index: 1;
+  }
+
+  /* ── Activities Section ── */
+  .activities {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+  .activities h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    color: #ffd700;
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .tab-btn {
+    font-family: 'Inter', sans-serif;
+    padding: 10px 22px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid #333;
+    background: transparent;
+    color: #888;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: all 0.3s;
+  }
+  .tab-btn:hover { border-color: #ffd700; color: #ccc; }
+  .tab-btn.active { border-color: #ffd700; color: #ffd700; background: rgba(255,215,0,0.08); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeUp 0.4s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Guestbook */
+  .guestbook-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .guestbook-form input, .guestbook-form textarea {
+    flex: 1;
+    min-width: 200px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  .guestbook-form textarea {
+    min-width: 100%;
+    min-height: 80px;
+    resize: vertical;
+  }
+  .guestbook-form input:focus, .guestbook-form textarea:focus { border-color: #ffd700; }
+  .gb-submit {
+    padding: 12px 30px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid #ffd700;
+    background: transparent;
+    color: #ffd700;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    transition: all 0.3s;
+  }
+  .gb-submit:hover { background: #ffd700; color: #0a0a0a; }
+  .gb-entries { display: flex; flex-direction: column; gap: 12px; }
+  .gb-entry {
+    border: 1px solid rgba(255,215,0,0.15);
+    padding: 16px;
+    background: rgba(255,215,0,0.03);
+    animation: fadeUp 0.4s ease;
+  }
+  .gb-entry .gb-name {
+    color: #ffd700;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+  }
+  .gb-entry .gb-msg { color: #bbb; font-size: 0.95rem; line-height: 1.5; }
+  .gb-entry .gb-time { color: #555; font-size: 0.75rem; margin-top: 8px; }
+
+  /* Quiz */
+  .quiz-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid #333;
+    padding: 2rem;
+    text-align: center;
+  }
+  .quiz-question {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: #ddd;
+    margin-bottom: 1.5rem;
+    line-height: 1.4;
+  }
+  .quiz-progress {
+    color: #555;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; max-width: 500px; margin: 0 auto; }
+  .quiz-opt {
+    padding: 14px 20px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid #333;
+    color: #ccc;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+  }
+  .quiz-opt:hover { border-color: #ffd700; color: #fff; }
+  .quiz-opt.correct { border-color: #4caf50; background: rgba(76,175,80,0.1); color: #4caf50; }
+  .quiz-opt.wrong { border-color: #f44336; background: rgba(244,67,54,0.1); color: #f44336; }
+  .quiz-result {
+    text-align: center;
+    padding: 2rem;
+  }
+  .quiz-result .score-big {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    color: #ffd700;
+  }
+  .quiz-result .score-label {
+    color: #998a5e;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+  .quiz-result .score-msg {
+    color: #bbb;
+    font-size: 1.1rem;
+    margin-top: 1rem;
+    line-height: 1.5;
+  }
+  .quiz-restart {
+    margin-top: 1.5rem;
+    padding: 12px 30px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid #ffd700;
+    background: transparent;
+    color: #ffd700;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    transition: all 0.3s;
+  }
+  .quiz-restart:hover { background: #ffd700; color: #0a0a0a; }
+
+  /* Applause */
+  .applause-area { text-align: center; padding: 2rem 0; }
+  .clap-btn {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: 3px solid #ffd700;
+    background: radial-gradient(circle at 40% 35%, #2a2000, #0a0a0a);
+    color: #ffd700;
+    font-size: 3.5rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    box-shadow: 0 0 30px rgba(255,215,0,0.1);
+  }
+  .clap-btn:hover { box-shadow: 0 0 50px rgba(255,215,0,0.25); transform: scale(1.05); }
+  .clap-btn:active { transform: scale(0.95); }
+  .clap-btn.boom {
+    animation: clap-boom 0.3s ease;
+  }
+  @keyframes clap-boom {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); box-shadow: 0 0 60px rgba(255,215,0,0.5); }
+    100% { transform: scale(1); }
+  }
+  .clap-count {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    color: #ffd700;
+    margin-top: 1.5rem;
+  }
+  .clap-label {
+    color: #998a5e;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 0.5rem;
+  }
+  .clap-particle {
+    position: absolute;
+    pointer-events: none;
+    font-size: 1.5rem;
+    animation: clap-fly 0.8s ease-out forwards;
+    z-index: 100;
+  }
+  @keyframes clap-fly {
+    0% { opacity: 1; transform: translate(0,0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3); }
+  }
+
+  /* Bingo */
+  .bingo-board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-width: 450px;
+    margin: 0 auto 1.5rem;
+  }
+  .bingo-cell {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid #333;
+    color: #bbb;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    line-height: 1.3;
+    user-select: none;
+  }
+  .bingo-cell:hover { border-color: #ffd700; color: #fff; }
+  .bingo-cell.checked {
+    background: rgba(255,215,0,0.12);
+    border-color: #ffd700;
+    color: #ffd700;
+    position: relative;
+  }
+  .bingo-cell.checked::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 2px solid rgba(255,215,0,0.4);
+    border-radius: 50%;
+  }
+  .bingo-status {
+    text-align: center;
+    color: #998a5e;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .bingo-win {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: #ffd700;
+    text-align: center;
+    animation: shimmer 2s ease-in-out infinite;
+  }
+  .bingo-reset {
+    display: block;
+    margin: 1rem auto 0;
+    padding: 10px 24px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: 1px solid #555;
+    background: transparent;
+    color: #888;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    transition: all 0.3s;
+  }
+  .bingo-reset:hover { border-color: #ffd700; color: #ffd700; }
+
+  @media (max-width: 800px) {
+    .hero { flex-direction: column; gap: 2rem; padding: 2rem 1rem; }
+    .text-side { text-align: center; }
+    .text-side h1 { font-size: 2.8rem; }
+    .photo-frame { width: 280px; height: 360px; transform: none; }
+    .divider { margin: 1.5rem auto; }
+    .trophy-row { justify-content: center; }
+    .activities { padding: 1rem; }
+    .bingo-cell { font-size: 0.75rem; padding: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating particles -->
+<script>
+for (let i = 0; i < 25; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random() * 100 + 'vw';
+  p.style.animationDuration = (6 + Math.random() * 10) + 's';
+  p.style.animationDelay = (Math.random() * 8) + 's';
+  p.style.width = p.style.height = (2 + Math.random() * 3) + 'px';
+  document.body.appendChild(p);
+}
+</script>
+
+<div class="hero">
+  <div class="photo-side">
+    <div class="photo-frame">
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+      <img src="erik.jpg" alt="Erik Fretheim">
+    </div>
+  </div>
+
+  <div class="text-side">
+    <div class="star-line">&#9733; &#9733; &#9733; En hyllest &#9733; &#9733; &#9733;</div>
+    <h1>Erik<br>Fretheim</h1>
+    <div class="subtitle">En legende blant oss</div>
+    <div class="divider"></div>
+    <div class="tribute-text">
+      <p>
+        Noen mennesker lyser opp et rom bare ved å gå inn i det. Erik Fretheim er en av dem. Med en unik blanding av sjarm, humor og ekte varme har han satt et uutslettelig preg på alle som kjenner ham.
+      </p>
+      <div class="quote-block">
+        <p>
+          &laquo;Verden trenger flere folk som Erik &mdash; noen som faktisk bryr seg, og som gjør hverdagen litt bedre for alle rundt seg.&raquo;
+        </p>
+      </div>
+      <p>
+        Denne siden eksisterer av én eneste grunn: å hedre Erik Fretheim. Ikke for noe han har vunnet eller oppnådd, men for den han er.
+      </p>
+    </div>
+
+    <div class="trophy-row">
+      <div class="trophy-item"><span class="icon">&#127942;</span> Legende</div>
+      <div class="trophy-item"><span class="icon">&#11088;</span> Godt menneske</div>
+      <div class="trophy-item"><span class="icon">&#128170;</span> Helt</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Activities Section ── -->
+<div class="activities">
+  <h2>Aktiviteter</h2>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('guestbook')">Gjestebok</button>
+    <button class="tab-btn" onclick="switchTab('quiz')">Erik Quiz</button>
+    <button class="tab-btn" onclick="switchTab('applause')">Applaus</button>
+    <button class="tab-btn" onclick="switchTab('bingo')">Erik Bingo</button>
+  </div>
+
+  <!-- Guestbook -->
+  <div class="tab-content active" id="tab-guestbook">
+    <div class="guestbook-form">
+      <input type="text" id="gb-name" placeholder="Ditt navn" maxlength="40">
+      <textarea id="gb-msg" placeholder="Skriv en hilsen til Erik..."></textarea>
+      <button class="gb-submit" onclick="addGuestbookEntry()">Send hilsen</button>
+    </div>
+    <div class="gb-entries" id="gb-entries"></div>
+  </div>
+
+  <!-- Quiz -->
+  <div class="tab-content" id="tab-quiz">
+    <div class="quiz-card" id="quiz-card"></div>
+  </div>
+
+  <!-- Applause -->
+  <div class="tab-content" id="tab-applause">
+    <div class="applause-area">
+      <p style="color:#888; margin-bottom:1.5rem; font-size:0.9rem;">Trykk for å gi Erik den applausen han fortjener!</p>
+      <button class="clap-btn" id="clap-btn" onclick="doClap()">&#128079;</button>
+      <div class="clap-count" id="clap-count">0</div>
+      <div class="clap-label">Runder med applaus</div>
+    </div>
+  </div>
+
+  <!-- Bingo -->
+  <div class="tab-content" id="tab-bingo">
+    <p style="color:#888; text-align:center; margin-bottom:1.5rem; font-size:0.9rem;">Klikk av ting som stemmer om Erik. F&aring; tre p&aring; rad!</p>
+    <div class="bingo-board" id="bingo-board"></div>
+    <div id="bingo-status" class="bingo-status"></div>
+    <button class="bingo-reset" onclick="resetBingo()">Nytt brett</button>
+  </div>
+</div>
+
+<div class="bottom-bar">
+  Dedikert til Erik Fretheim &mdash; i all tid
+</div>
+
+<script>
+// ── Tab switching ──
+function switchTab(id) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── Guestbook ──
+function loadGuestbook() {
+  const entries = JSON.parse(localStorage.getItem('erik-guestbook') || '[]');
+  const container = document.getElementById('gb-entries');
+  container.innerHTML = '';
+  entries.reverse().forEach(e => {
+    const div = document.createElement('div');
+    div.className = 'gb-entry';
+    div.innerHTML = `<div class="gb-name">${escHtml(e.name)}</div><div class="gb-msg">${escHtml(e.msg)}</div><div class="gb-time">${e.time}</div>`;
+    container.appendChild(div);
+  });
+}
+function addGuestbookEntry() {
+  const name = document.getElementById('gb-name').value.trim();
+  const msg = document.getElementById('gb-msg').value.trim();
+  if (!name || !msg) return;
+  const entries = JSON.parse(localStorage.getItem('erik-guestbook') || '[]');
+  entries.push({ name, msg, time: new Date().toLocaleDateString('nb-NO', { day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' }) });
+  localStorage.setItem('erik-guestbook', JSON.stringify(entries));
+  document.getElementById('gb-name').value = '';
+  document.getElementById('gb-msg').value = '';
+  loadGuestbook();
+}
+function escHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+loadGuestbook();
+
+// ── Quiz ──
+const quizData = [
+  { q: "Hva er Eriks hemmelige superkraft?", opts: ["Usynlighet", "Å få alle til å le", "Teleportering", "Røntgensyn"], correct: 1 },
+  { q: "Hva gjør Erik når ingen ser på?", opts: ["Øver på Oscar-tale", "Spiser ost rett fra pakken", "Danser i speilet", "Alt over"], correct: 3 },
+  { q: "Hvilken tittel fortjener Erik mest?", opts: ["Årets nordmann", "Universets midtpunkt", "Legende blant legender", "Alle tre"], correct: 3 },
+  { q: "Hva ville Erik gjort med en million kroner?", opts: ["Kjøpt en øy", "Spandert pizza på alle", "Investert i memes", "Startet sitt eget land"], correct: 1 },
+  { q: "Hvilket dyr representerer Eriks energi best?", opts: ["En majestetisk ørn", "En entusiastisk golden retriever", "En mystisk katt", "En lat panda"], correct: 1 }
+];
+let quizIdx = 0, quizScore = 0;
+
+function renderQuiz() {
+  const card = document.getElementById('quiz-card');
+  if (quizIdx >= quizData.length) {
+    const pct = Math.round((quizScore / quizData.length) * 100);
+    const msg = pct === 100 ? 'Du kjenner Erik bedre enn noen!' : pct >= 60 ? 'Solid! Du kjenner Erik godt.' : 'Du har mer å lære om legenden Erik!';
+    card.innerHTML = `<div class="quiz-result"><div class="score-label">Resultat</div><div class="score-big">${quizScore}/${quizData.length}</div><div class="score-msg">${msg}</div><button class="quiz-restart" onclick="quizIdx=0;quizScore=0;renderQuiz()">Prøv igjen</button></div>`;
+    return;
+  }
+  const q = quizData[quizIdx];
+  card.innerHTML = `<div class="quiz-progress">Spørsmål ${quizIdx+1} av ${quizData.length}</div><div class="quiz-question">${q.q}</div><div class="quiz-options">${q.opts.map((o,i) => `<div class="quiz-opt" onclick="answerQuiz(${i})">${o}</div>`).join('')}</div>`;
+}
+function answerQuiz(idx) {
+  const q = quizData[quizIdx];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach((o, i) => {
+    o.style.pointerEvents = 'none';
+    if (i === q.correct) o.classList.add('correct');
+    else if (i === idx) o.classList.add('wrong');
+  });
+  if (idx === q.correct) quizScore++;
+  setTimeout(() => { quizIdx++; renderQuiz(); }, 1000);
+}
+renderQuiz();
+
+// ── Applause ──
+let clapCount = parseInt(localStorage.getItem('erik-claps') || '0');
+document.getElementById('clap-count').textContent = clapCount;
+
+function doClap() {
+  clapCount++;
+  localStorage.setItem('erik-claps', clapCount);
+  document.getElementById('clap-count').textContent = clapCount;
+  const btn = document.getElementById('clap-btn');
+  btn.classList.remove('boom');
+  void btn.offsetWidth;
+  btn.classList.add('boom');
+
+  // Spawn particles
+  const emojis = ['👏', '⭐', '🌟', '✨', '🏆'];
+  for (let i = 0; i < 6; i++) {
+    const p = document.createElement('div');
+    p.className = 'clap-particle';
+    p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    const angle = (Math.PI * 2 * i) / 6;
+    const dist = 60 + Math.random() * 80;
+    p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    p.style.setProperty('--dy', Math.sin(angle) * dist - 40 + 'px');
+    const rect = btn.getBoundingClientRect();
+    p.style.left = (rect.left + rect.width/2 - 12) + 'px';
+    p.style.top = (rect.top + rect.height/2 - 12 + window.scrollY) + 'px';
+    p.style.position = 'absolute';
+    document.querySelector('.applause-area').style.position = 'relative';
+    document.querySelector('.applause-area').appendChild(p);
+    setTimeout(() => p.remove(), 800);
+  }
+}
+
+// ── Bingo ──
+const bingoItems = [
+  "Får folk til å le", "Alltid positiv", "Kongen av hygge",
+  "Har en god historie", "Upåklagelig stil", "Hjelper alle",
+  "Elsker god mat", "Smittende latter", "Gir gode klemmer",
+  "Livet i selskapet", "Lojal venn", "Full av overraskelser",
+  "Aldri kjedelig", "Snill med alle", "Naturlig sjarm",
+  "Modig og uredd"
+];
+let bingoState = [];
+
+function initBingo() {
+  const shuffled = bingoItems.sort(() => Math.random() - 0.5).slice(0, 9);
+  bingoState = shuffled.map(text => ({ text, checked: false }));
+  renderBingo();
+}
+function renderBingo() {
+  const board = document.getElementById('bingo-board');
+  board.innerHTML = '';
+  bingoState.forEach((cell, i) => {
+    const div = document.createElement('div');
+    div.className = 'bingo-cell' + (cell.checked ? ' checked' : '');
+    div.textContent = cell.text;
+    div.onclick = () => toggleBingo(i);
+    board.appendChild(div);
+  });
+  checkBingoWin();
+}
+function toggleBingo(i) {
+  bingoState[i].checked = !bingoState[i].checked;
+  renderBingo();
+}
+function checkBingoWin() {
+  const c = bingoState.map(s => s.checked);
+  const lines = [
+    [0,1,2],[3,4,5],[6,7,8], // rows
+    [0,3,6],[1,4,7],[2,5,8], // cols
+    [0,4,8],[2,4,6]          // diags
+  ];
+  const won = lines.some(l => l.every(i => c[i]));
+  const status = document.getElementById('bingo-status');
+  if (won) {
+    status.innerHTML = '<div class="bingo-win">BINGO! Erik er stolt!</div>';
+    // Confetti
+    const colors = ['#ffd700', '#ff4444', '#4444ff', '#44ff44', '#ff44ff'];
+    for (let i = 0; i < 40; i++) {
+      setTimeout(() => {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.width = (4 + Math.random() * 8) + 'px';
+        piece.style.height = (4 + Math.random() * 8) + 'px';
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        piece.style.animationDuration = (2 + Math.random() * 3) + 's';
+        piece.style.position = 'fixed';
+        piece.style.top = '-10px';
+        piece.style.zIndex = '100';
+        piece.style.pointerEvents = 'none';
+        piece.style.animation = `confetti-fall ${2 + Math.random()*3}s linear forwards`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 5000);
+      }, Math.random() * 800);
+    }
+  } else {
+    status.textContent = '';
+  }
+}
+function resetBingo() {
+  initBingo();
+  document.getElementById('bingo-status').textContent = '';
+}
+initBingo();
+</script>
+
+</body>
+</html>

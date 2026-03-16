@@ -136,6 +136,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 if __name__ == '__main__':
     os.chdir(BASE_DIR)
-    server = http.server.HTTPServer(('', 8000), Handler)
-    print('Server running on port 8000')
+    port = int(os.environ.get('PORT', 8000))
+    server = http.server.HTTPServer(('', port), Handler)
+    print(f'Server running on port {port}')
     server.serve_forever()
